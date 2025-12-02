@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI灵魂伴侣匹配测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .test-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .results-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            display: none;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid #6a11cb;
+        }
+        
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background-color: #f0f7ff;
+            border-color: #6a11cb;
+        }
+        
+        .option.selected {
+            background-color: #e8f0fe;
+            border-color: #2575fc;
+        }
+        
+        .option input {
+            margin-right: 12px;
+            margin-top: 3px;
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid #6a11cb;
+            transition: all 0.3s ease;
+        }
+        
+        .result-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .mbti-type {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .match-percentage {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2575fc;
+        }
+        
+        .match-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .match-fill {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .top-match {
+            background-color: #f0f7ff;
+            border-left-color: #2575fc;
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.1);
+        }
+        
+        .mbti-info {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f0f7ff;
+            border-radius: 10px;
+        }
+        
+        .mbti-name {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .mbti-description {
+            color: #555;
+            line-height: 1.7;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #777;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .progress-info {
+            margin-top: 20px;
+            font-style: italic;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .test-section, .results-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>MBTI灵魂伴侣匹配测试</h1>
+        <p class="subtitle">通过回答以下问题，发现与您最匹配的MBTI人格类型。了解哪种性格类型与您的价值观、沟通风格和生活方式最契合。</p>
+    </header>
+    
+    <div class="container">
+        <section class="test-section" id="testSection">
+            <h2>请回答以下问题：</h2>
+            <div id="questionsContainer">
+                <!-- 问题将通过JavaScript动态添加 -->
+            </div>
+            <div class="progress-info" id="progressInfo">已回答 0/10 个问题</div>
+            <button class="btn" id="submitBtn" disabled>查看匹配结果</button>
+        </section>
+        
+        <section class="results-section" id="resultsSection">
+            <h2>您的MBTI匹配结果</h2>
+            <div id="resultsContainer">
+                <!-- 结果将通过JavaScript动态添加 -->
+            </div>
+            <div class="mbti-info" id="mbtiInfo">
+                <!-- MBTI详细信息将通过JavaScript动态添加 -->
+            </div>
+            <button class="btn" id="retakeBtn">重新测试</button>
+        </section>
+    </div>
+    
+    <footer>
+        <p>MBTI（迈尔斯-布里格斯类型指标）是一种人格类型理论，将人们分为16种不同的人格类型。本测试仅供娱乐参考，并非专业心理评估。</p>
+        <p>© 2023 MBTI匹配测试 | 设计用于教育目的</p>
+    </footer>
+
+    <script>
+        // MBTI问题和选项
+        const questions = [
+            {
+                id: 1,
+                text: "在社交场合中，您通常更倾向于：",
+                options: [
+                    { text: "主动与人交流，结识新朋友", type: "E" },
+                    { text: "与熟悉的人交谈或观察周围环境", type: "I" }
+                ]
+            },
+            {
+                id: 2,
+                text: "当学习新知识时，您更喜欢：",
+                options: [
+                    { text: "关注具体事实和实际应用", type: "S" },
+                    { text: "探索理论、模式和未来可能性", type: "N" }
+                ]
+            },
+            {
+                id: 3,
+                text: "做决定时，您通常更注重：",
+                options: [
+                    { text: "客观逻辑和公平性", type: "T" },
+                    { text: "人情关系和和谐氛围", type: "F" }
+                ]
+            },
+            {
+                id: 4,
+                text: "您的生活方式更倾向于：",
+                options: [
+                    { text: "有计划、有条理，喜欢提前安排", type: "J" },
+                    { text: "灵活、随性，喜欢保持开放性", type: "P" }
+                ]
+            },
+            {
+                id: 5,
+                text: "当遇到压力时，您通常：",
+                options: [
+                    { text: "寻求与他人交流，表达感受", type: "E" },
+                    { text: "需要独处时间，自我反思", type: "I" }
+                ]
+            },
+            {
+                id: 6,
+                text: "您更欣赏哪类人：",
+                options: [
+                    { text: "务实、注重细节、可靠的人", type: "S" },
+                    { text: "富有想象力、洞察力、创新的人", type: "N" }
+                ]
+            },
+            {
+                id: 7,
+                text: "在团队中，您更重视：",
+                options: [
+                    { text: "任务的效率和效果", type: "T" },
+                    { text: "团队成员之间的和谐关系", type: "F" }
+                ]
+            },
+            {
+                id: 8,
+                text: "您更喜欢的工作环境是：",
+                options: [
+                    { text: "结构清晰、目标明确、有条不紊", type: "J" },
+                    { text: "灵活自主、能适应变化、有创造性", type: "P" }
+                ]
+            },
+            {
+                id: 9,
+                text: "周末时光您更愿意：",
+                options: [
+                    { text: "参加社交活动，与朋友相聚", type: "E" },
+                    { text: "在家休息、阅读或发展个人爱好", type: "I" }
+                ]
+            },
+            {
+                id: 10,
+                text: "面对新项目时，您通常会：",
+                options: [
+                    { text: "先制定详细计划，然后按步骤执行", type: "J" },
+                    { text: "先开始行动，根据情况调整计划", type: "P" }
+                ]
+            }
+        ];
+
+        // MBTI类型描述
+        const mbtiTypes = {
+            "INFJ": { name: "提倡者", description: "富有想象力和战略性，有理想主义倾向，有强烈的个人诚信感和帮助他人的动力。" },
+            "INFP": { name: "调解员", description: "诗意、善良、利他，总是渴望帮助好人好事，对可能性充满热情。" },
+            "ENFJ": { name: "主人公", description: "富有魅力、鼓舞人心、利他，天生有能力驾驭人际关系，带领团队。" },
+            "ENFP": { name: "竞选者", description: "热情、有创造力、社交自由，总能找到理由微笑，享受与他人建立联系。" },
+            "INTJ": { name: "建筑师", description: "具有战略思维，喜欢为一切事物制定计划，用理性和逻辑看待世界。" },
+            "INTP": { name: "逻辑学家", description: "创新发明家，对知识有着无止境的渴望，喜欢用逻辑分析解决问题。" },
+            "ENTJ": { name: "指挥官", description: "大胆、富有想象力、意志强大，是天生的领导者，善于发现低效并制定解决方案。" },
+            "ENTP": { name: "辩论家", description: "聪明好奇，喜欢智力挑战，善于阅读他人，辩论是他们的激情所在。" },
+            "ISTJ": { name: "物流师", description: "务实、事实导向、可靠，重视传统和忠诚，是社会的稳定基石。" },
+            "ISFJ": { name: "守护者", description: "非常专注、温暖、乐于助人，总是保护所爱之人，是人际关系中的粘合剂。" },
+            "ESTJ": { name: "总经理", description:出色的管理者，善于管理事务和人，是传统和秩序的维护者，重视诚信。" },
+            "ESFJ": { name: "执政官", description: "关心他人、受欢迎、有责任心，喜欢帮助他人，营造和谐的环境。" },
+            "ISTP": { name: "鉴赏家", description: "大胆务实，擅长使用工具，喜欢分析和解决问题，享受当下时刻。" },
+            "ISFP": { name: "探险家", description: "灵活有魅力，总是愿意尝试新事物，享受当下，对周围环境敏感。" },
+            "ESTP": { name: "企业家", description: "聪明、精力充沛、感知力强，享受冒险，擅长在危机中快速思考。" },
+            "ESFP": { name: "表演者", description: "自发、精力充沛、热情，喜欢成为关注的焦点，享受与他人一起生活。" }
+        };
+
+        // MBTI匹配兼容性（简化版）
+        const compatibilityMatrix = {
+            "INFJ": ["ENFP", "ENTP", "ENFJ", "INFP"],
+            "INFP": ["ENFJ", "ENTJ", "INFJ", "ENFP"],
+            "ENFJ": ["INFP", "INFJ", "ENFP", "INTJ"],
+            "ENFP": ["INFJ", "INTJ", "ENFJ", "INFP"],
+            "INTJ": ["ENFP", "ENTP", "INFJ", "INTP"],
+            "INTP": ["ENTJ", "ESTJ", "INTJ", "ENFP"],
+            "ENTJ": ["INTP", "INFP", "ENTP", "INTJ"],
+            "ENTP": ["INFJ", "INTJ", "ENTJ", "ENFP"],
+            "ISTJ": ["ESFP", "ISFP", "ESTJ", "ISTP"],
+            "ISFJ": ["ESFP", "ESTP", "ISTJ", "ESFJ"],
+            "ESTJ": ["ISFP", "ISTP", "ESTJ", "ESFJ"],
+            "ESFJ": ["ISFP", "ISTP", "ESFJ", "ESTJ"],
+            "ISTP": ["ESFJ", "ESTJ", "ISTP", "ISFJ"],
+            "ISFP": ["ESTJ", "ESFJ", "ISFP", "ISTJ"],
+            "ESTP": ["ISFJ", "ISTJ", "ESTP", "ESFP"],
+            "ESFP": ["ISTJ", "ISFJ", "ESFP", "ESTP"]
+        };
+
+        let userAnswers = {
+            E: 0, I: 0,
+            S: 0, N: 0,
+            T: 0, F: 0,
+            J: 0, P: 0
+        };
+        
+        let selectedOptions = new Array(questions.length).fill(null);
+
+        // 初始化问题
+        function initializeQuestions() {
+            const questionsContainer = document.getElementById('questionsContainer');
+            questionsContainer.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.innerHTML = `
+                    <div class="question-title">${question.id}. ${question.text}</div>
+                    <div class="options">
+                        ${question.options.map((option, optIndex) => `
+                            <div class="option" data-question-id="${question.id}" data-option-index="${optIndex}">
+                                <input type="radio" name="question${question.id}" id="q${question.id}o${optIndex}">
+                                <label class="option-text" for="q${question.id}o${optIndex}">${option.text}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            // 添加选项点击事件
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = parseInt(this.getAttribute('data-question-id'));
+                    const optionIndex = parseInt(this.getAttribute('data-option-index'));
+                    
+                    // 清除同问题的其他选项的选择状态
+                    const questionOptions = document.querySelectorAll(`.option[data-question-id="${questionId}"]`);
+                    questionOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                        opt.querySelector('input').checked = false;
+                    });
+                    
+                    // 设置当前选项为选中状态
+                    this.classList.add('selected');
+                    this.querySelector('input').checked = true;
+                    
+                    // 保存用户答案
+                    const question = questions.find(q => q.id === questionId);
+                    const selectedOption = question.options[optionIndex];
+                    
+                    // 移除之前的选择（如果有）
+                    if (selectedOptions[questionId - 1] !== null) {
+                        const previousType = selectedOptions[questionId - 1];
+                        userAnswers[previousType]--;
+                    }
+                    
+                    // 添加新选择
+                    selectedOptions[questionId - 1] = selectedOption.type;
+                    userAnswers[selectedOption.type]++;
+                    
+                    // 更新进度
+                    updateProgress();
+                });
+            });
+        }
+        
+        // 更新进度
+        function updateProgress() {
+            const answeredCount = selectedOptions.filter(option => option !== null).length;
+            const progressInfo = document.getElementById('progressInfo');
+            progressInfo.textContent = `已回答 ${answeredCount}/${questions.length} 个问题`;
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = answeredCount < questions.length;
+        }
+        
+        // 计算用户MBTI类型
+        function calculateMBTI() {
+            let userMBTI = "";
+            
+            // E/I维度
+            userMBTI += userAnswers.E > userAnswers.I ? "E" : "I";
+            
+            // S/N维度
+            userMBTI += userAnswers.S > userAnswers.N ? "S" : "N";
+            
+            // T/F维度
+            userMBTI += userAnswers.T > userAnswers.F ? "T" : "F";
+            
+            // J/P维度
+            userMBTI += userAnswers.J > userAnswers.P ? "J" : "P";
+            
+            return userMBTI;
+        }
+        
+        // 计算匹配度
+        function calculateMatches(userMBTI) {
+            const matches = [];
+            const compatibleTypes = compatibilityMatrix[userMBTI] || [];
+            
+            // 为所有MBTI类型计算匹配度
+            Object.keys(mbtiTypes).forEach(type => {
+                let matchScore = 0;
+                
+                // 基础匹配分
+                if (type === userMBTI) {
+                    matchScore = 85; // 与自己相同类型有基础高分
+                } else if (compatibleTypes.includes(type)) {
+                    matchScore = 75 + Math.floor(Math.random() * 15); // 兼容类型
+                } else {
+                    matchScore = 40 + Math.floor(Math.random() * 35); // 其他类型
+                }
+                
+                // 添加随机变化使结果更自然
+                matchScore += Math.floor(Math.random() * 10) - 5;
+                matchScore = Math.min(99, Math.max(60, matchScore)); // 确保在60-99范围内
+                
+                matches.push({
+                    type: type,
+                    score: matchScore,
+                    name: mbtiTypes[type].name,
+                    description: mbtiTypes[type].description
+                });
+            });
+            
+            // 按匹配度排序
+            matches.sort((a, b) => b.score - a.score);
+            
+            return matches;
+        }
+        
+        // 显示结果
+        function showResults() {
+            const userMBTI = calculateMBTI();
+            const matches = calculateMatches(userMBTI);
+            
+            // 切换到结果视图
+            document.getElementById('testSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // 显示匹配结果
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.innerHTML = '';
+            
+            matches.forEach((match, index) => {
+                const resultItem = document.createElement('div');
+                resultItem.className = `result-item ${index === 0 ? 'top-match' : ''}`;
+                resultItem.innerHTML = `
+                    <div>
+                        <div class="mbti-type">${match.type} - ${match.name}</div>
+                        <div class="match-bar">
+                            <div class="match-fill" data-width="${match.score}%"></div>
+                        </div>
+                    </div>
+                    <div class="match-percentage">${match.score}%</div>
+                `;
+                resultsContainer.appendChild(resultItem);
+                
+                // 延迟设置宽度以触发动画
+                setTimeout(() => {
+                    resultItem.querySelector('.match-fill').style.width = `${match.score}%`;
+                }, 100 + index * 100);
+            });
+            
+            // 显示最佳匹配的详细信息
+            const topMatch = matches[0];
+            const mbtiInfo = document.getElementById('mbtiInfo');
+            mbtiInfo.innerHTML = `
+                <div class="mbti-name">最佳匹配：${topMatch.type} (${topMatch.name}) - ${topMatch.score}% 匹配度</div>
+                <div class="mbti-description">${topMatch.description}</div>
+                <div style="margin-top: 15px; font-weight: 600; color: #2575fc;">您的MBTI类型可能是：${userMBTI}</div>
+            `;
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 重新测试
+        function resetTest() {
+            // 重置数据
+            userAnswers = {
+                E: 0, I: 0,
+                S: 0, N: 0,
+                T: 0, F: 0,
+                J: 0, P: 0
+            };
+            selectedOptions = new Array(questions.length).fill(null);
+            
+            // 重置UI
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+                option.querySelector('input').checked = false;
+            });
+            
+            updateProgress();
+            
+            // 切换回测试视图
+            document.getElementById('testSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeQuestions();
+            updateProgress();
+            
+            // 提交按钮事件
+            document.getElementById('submitBtn').addEventListener('click', showResults);
+            
+            // 重新测试按钮事件
+            document.getElementById('retakeBtn').addEventListener('click', resetTest);
+        });
+    </script>
+</body>
+</html>

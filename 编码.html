@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI理想伴侣深度匹配测试</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .test-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .results-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            display: none;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid #6a11cb;
+        }
+        
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 15px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background-color: #f0f7ff;
+            border-color: #6a11cb;
+        }
+        
+        .option.selected {
+            background-color: #e8f0fe;
+            border-color: #2575fc;
+        }
+        
+        .option input {
+            margin-right: 12px;
+            margin-top: 3px;
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            border-left: 4px solid #6a11cb;
+            transition: all 0.3s ease;
+        }
+        
+        .result-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .mbti-type {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .match-percentage {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2575fc;
+        }
+        
+        .match-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .match-fill {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        
+        .top-match {
+            background-color: #f0f7ff;
+            border-left-color: #2575fc;
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.1);
+        }
+        
+        .mbti-info {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f0f7ff;
+            border-radius: 10px;
+        }
+        
+        .mbti-name {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .mbti-description {
+            color: #555;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+        
+        .psychology-comment {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #ffb300;
+        }
+        
+        .encounter-age {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #4caf50;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #777;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .progress-info {
+            margin-top: 20px;
+            font-style: italic;
+            color: #666;
+        }
+        
+        .age-input-section {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 10px;
+        }
+        
+        .age-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .age-input label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .age-input input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            width: 80px;
+        }
+        
+        .age-explanation {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .compatibility-level {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .cartoon-avatar {
+            font-size: 5rem;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .result-header-text {
+            flex: 1;
+        }
+        
+        .mbti-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .mbti-detail-item {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .detail-title {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-weight: 700;
+            color: #2575fc;
+            font-size: 1.2rem;
+        }
+        
+        .relationship-tips {
+            background-color: #f3e5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #9c27b0;
+        }
+        
+        .relationship-warning {
+            background-color: #ffebee;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #f44336;
+        }
+        
+        .personal-insight {
+            background-color: #e1f5fe;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #03a9f4;
+        }
+        
+        .dimension-analysis {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+        }
+        
+        .dimension-bar {
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            margin: 8px 0;
+            overflow: hidden;
+        }
+        
+        .dimension-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1.5s ease-in-out;
+        }
+        
+        .dimension-item {
+            margin-bottom: 15px;
+        }
+        
+        .dimension-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .test-section, .results-section {
+                padding: 20px;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-heart"></i> MBTI理想伴侣深度匹配测试</h1>
+        <p class="subtitle">通过30个深度问题，精确匹配您理想中的伴侣人格类型。结合恋爱心理学与人格发展理论，为您提供科学的匹配分析和缘分预测。</p>
+    </header>
+    
+    <div class="container">
+        <section class="test-section" id="testSection">
+            <h2><i class="fas fa-pencil-alt"></i> 请描述您理想中的伴侣：</h2>
+            
+            <div class="age-input-section">
+                <p><strong><i class="fas fa-birthday-cake"></i> 年龄信息（用于缘分预测）</strong></p>
+                <div class="age-input">
+                    <label for="userAge">您的当前年龄：</label>
+                    <input type="number" id="userAge" min="16" max="80" value="25">
+                </div>
+                <div class="age-explanation">
+                    <p><strong>科学依据：</strong>心理学研究表明，人格特征在不同年龄阶段会有不同的成熟度和表现方式。年龄信息将用于基于人格发展心理学预测最佳相遇时机。</p>
+                </div>
+            </div>
+            
+            <div id="questionsContainer">
+                <!-- 问题将通过JavaScript动态添加 -->
+            </div>
+            <div class="progress-info" id="progressInfo">已回答 0/30 个问题</div>
+            <button class="btn" id="submitBtn" disabled><i class="fas fa-heartbeat"></i> 查看匹配结果</button>
+        </section>
+        
+        <section class="results-section" id="resultsSection">
+            <h2><i class="fas fa-chart-bar"></i> 您的理想伴侣匹配结果</h2>
+            <div id="resultsContainer">
+                <!-- 结果将通过JavaScript动态添加 -->
+            </div>
+            <div class="mbti-info" id="mbtiInfo">
+                <!-- MBTI详细信息将通过JavaScript动态添加 -->
+            </div>
+            <button class="btn" id="retakeBtn"><i class="fas fa-redo"></i> 重新测试</button>
+        </section>
+    </div>
+    
+    <footer>
+        <p>本测试基于MBTI人格理论、恋爱心理学兼容性研究以及人格发展生命周期理论。测试结果综合了心理学实证研究和传统缘分理论，仅供娱乐和自我探索参考。</p>
+        <p>© 2023 MBTI理想伴侣深度匹配测试 | 基于科学的心理学分析与缘分预测</p>
+    </footer>
+
+    <script>
+        // 扩展问题库 - 30个深度问题，包含情侣相处痛点
+        const questions = [
+            // 1-5: 基本人格倾向
+            {
+                id: 1,
+                text: "在社交互动中，您理想伴侣的社交风格更接近：",
+                options: [
+                    { text: "非常外向，享受成为人群焦点，善于快速建立联系", type: "E", weight: 2 },
+                    { text: "适度外向，喜欢社交但需要独处时间恢复能量", type: "E", weight: 1 },
+                    { text: "偏内向，但在亲密关系中开放热情", type: "I", weight: 1 },
+                    { text: "明显内向，享受深度交流而非广泛社交", type: "I", weight: 2 }
+                ]
+            },
+            {
+                id: 2,
+                text: "您希望伴侣看待世界的方式更偏向：",
+                options: [
+                    { text: "关注具体事实、细节和实际经验", type: "S", weight: 2 },
+                    { text: "平衡实际细节与大局思考", type: "S", weight: 1 },
+                    { text: "关注抽象概念、未来可能性和潜在含义", type: "N", weight: 1 },
+                    { text: "高度抽象思维，善于发现模式和深层联系", type: "N", weight: 2 }
+                ]
+            },
+            {
+                id: 3,
+                text: "当需要做重要决定时，您希望伴侣的决策风格是：",
+                options: [
+                    { text: "基于客观逻辑、数据分析和理性思考", type: "T", weight: 2 },
+                    { text: "理性为主，但会考虑人际关系影响", type: "T", weight: 1 },
+                    { text: "情感为主，但会结合一些逻辑分析", type: "F", weight: 1 },
+                    { text: "基于价值观、人际关系和情感和谐", type: "F", weight: 2 }
+                ]
+            },
+            {
+                id: 4,
+                text: "在生活规划方面，您希望伴侣的生活方式更接近：",
+                options: [
+                    { text: "高度结构化，喜欢计划、清单和时间表", type: "J", weight: 2 },
+                    { text: "有大致计划，但保持一定灵活性", type: "J", weight: 1 },
+                    { text: "灵活应变，喜欢保持开放性和选择性", type: "P", weight: 1 },
+                    { text: "高度灵活，讨厌约束，喜欢随性而为", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 5,
+                text: "面对压力或挑战时，您希望伴侣的反应是：",
+                options: [
+                    { text: "通过社交活动或与人交流来缓解", type: "E", weight: 2 },
+                    { text: "寻求他人建议但保持决策自主", type: "E", weight: 1 },
+                    { text: "需要独处时间反思和处理情绪", type: "I", weight: 1 },
+                    { text: "完全自我消化，不轻易向人倾诉", type: "I", weight: 2 }
+                ]
+            },
+            
+            // 6-10: 情侣相处沟通风格
+            {
+                id: 6,
+                text: "当你们发生争执时，您希望伴侣如何表达不满：",
+                options: [
+                    { text: "直接表达，清晰说明问题所在", type: "T", weight: 2 },
+                    { text: "理性分析问题，但注意表达方式", type: "T", weight: 1 },
+                    { text: "委婉表达，避免伤害感情", type: "F", weight: 1 },
+                    { text: "避免正面冲突，暗示或等待情绪平复", type: "F", weight: 2 }
+                ]
+            },
+            {
+                id: 7,
+                text: "在沟通中，您希望伴侣更注重：",
+                options: [
+                    { text: "具体事实、实际经验和可验证信息", type: "S", weight: 2 },
+                    { text: "实际应用和具体案例", type: "S", weight: 1 },
+                    { text: "概念关联、隐喻和象征意义", type: "N", weight: 1 },
+                    { text: "未来可能性、创新想法和深层含义", type: "N", weight: 2 }
+                ]
+            },
+            {
+                id: 8,
+                text: "当您情绪低落时，您希望伴侣如何安慰您：",
+                options: [
+                    { text: "提供实际解决方案和具体帮助", type: "T", weight: 2 },
+                    { text: "分析问题原因，提出理性建议", type: "T", weight: 1 },
+                    { text: "给予情感支持和理解共情", type: "F", weight: 1 },
+                    { text: "高度共情，优先照顾您的感受", type: "F", weight: 2 }
+                ]
+            },
+            {
+                id: 9,
+                text: "对于日常安排，您希望伴侣倾向于：",
+                options: [
+                    { text: "严格按计划执行，讨厌意外变动", type: "J", weight: 2 },
+                    { text: "有计划但能接受合理调整", type: "J", weight: 1 },
+                    { text: "灵活安排，根据当下情况决定", type: "P", weight: 1 },
+                    { text: "讨厌计划，享受自发性带来的惊喜", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 10,
+                text: "在分享日常时，您希望伴侣更关注：",
+                options: [
+                    { text: "具体事件、细节和实际经历", type: "S", weight: 2 },
+                    { text: "事实描述结合个人观察", type: "S", weight: 1 },
+                    { text: "事件背后的意义和可能性", type: "N", weight: 1 },
+                    { text: "抽象概念、潜在影响和深层含义", type: "N", weight: 2 }
+                ]
+            },
+            
+            // 11-15: 情侣相处痛点问题
+            {
+                id: 11,
+                text: "当您忘记重要纪念日时，您希望伴侣的反应是：",
+                options: [
+                    { text: "直接表达不满，要求您改正", type: "T", weight: 2 },
+                    { text: "理性沟通，说明纪念日的重要性", type: "T", weight: 1 },
+                    { text: "感到受伤但会委婉提醒", type: "F", weight: 1 },
+                    { text: "非常受伤，认为您不够重视感情", type: "F", weight: 2 }
+                ]
+            },
+            {
+                id: 12,
+                text: "当你们对未来规划有分歧时，您希望伴侣：",
+                options: [
+                    { text: "坚持自己的计划，试图说服您", type: "J", weight: 2 },
+                    { text: "提出自己的计划，但愿意协商", type: "J", weight: 1 },
+                    { text: "保持开放，探索多种可能性", type: "P", weight: 1 },
+                    { text: "完全灵活，没有固定计划", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 13,
+                text: "当您需要个人空间时，您希望伴侣：",
+                options: [
+                    { text: "理解并给您独立时间", type: "I", weight: 2 },
+                    { text: "给予空间但会适度关心", type: "I", weight: 1 },
+                    { text: "希望保持联系但尊重您的需求", type: "E", weight: 1 },
+                    { text: "难以理解，希望您随时陪伴", type: "E", weight: 2 }
+                ]
+            },
+            {
+                id: 14,
+                text: "在处理家务分工时，您希望伴侣：",
+                options: [
+                    { text: "制定明确分工，严格执行", type: "J", weight: 2 },
+                    { text: "有计划但可灵活调整", type: "J", weight: 1 },
+                    { text: "随机应变，谁有空谁做", type: "P", weight: 1 },
+                    { text: "完全随性，没有固定分工", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 15,
+                text: "当您的工作与感情时间冲突时，您希望伴侣：",
+                options: [
+                    { text: "理解并支持您的工作需要", type: "T", weight: 2 },
+                    { text: "理性分析，寻找平衡方案", type: "T", weight: 1 },
+                    { text: "感到失落但尽量理解", type: "F", weight: 1 },
+                    { text: "非常在意，认为您不够重视感情", type: "F", weight: 2 }
+                ]
+            },
+            
+            // 16-20: 情感表达与亲密关系
+            {
+                id: 16,
+                text: "在亲密关系中，您希望伴侣的情感表达方式是：",
+                options: [
+                    { text: "外显、频繁的语言和行动表达", type: "E", weight: 2 },
+                    { text: "适度表达，结合行动展示", type: "E", weight: 1 },
+                    { text: "通过深度交流和少数亲密时刻", type: "I", weight: 1 },
+                    { text: "含蓄、深沉，通过行动而非言语", type: "I", weight: 2 }
+                ]
+            },
+            {
+                id: 17,
+                text: "当您分享梦想时，您希望伴侣：",
+                options: [
+                    { text: "提供实际步骤帮助实现", type: "S", weight: 2 },
+                    { text: "结合现实情况给出建议", type: "S", weight: 1 },
+                    { text: "一起探索各种可能性", type: "N", weight: 1 },
+                    { text: "激发更多创意和灵感", type: "N", weight: 2 }
+                ]
+            },
+            {
+                id: 18,
+                text: "在处理双方家庭关系时，您希望伴侣：",
+                options: [
+                    { text: "理性分析，保持适当距离", type: "T", weight: 2 },
+                    { text: "合理处理家庭关系", type: "T", weight: 1 },
+                    { text: "重视家庭和谐，尽量满足各方", type: "F", weight: 1 },
+                    { text: "高度关注家庭情感连接", type: "F", weight: 2 }
+                ]
+            },
+            {
+                id: 19,
+                text: "在消费观念上，您希望伴侣：",
+                options: [
+                    { text: "精打细算，有明确的预算规划", type: "J", weight: 2 },
+                    { text: "有计划但允许偶尔冲动消费", type: "J", weight: 1 },
+                    { text: "根据当下需求和心情决定", type: "P", weight: 1 },
+                    { text: "完全随性，享受即时满足", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 20,
+                text: "当您提出新想法时，您希望伴侣：",
+                options: [
+                    { text: "关注实际可行性和具体细节", type: "S", weight: 2 },
+                    { text: "评估现实条件后给出反馈", type: "S", weight: 1 },
+                    { text: "看到创意潜力和发展可能", type: "N", weight: 1 },
+                    { text: "兴奋参与，共同完善想法", type: "N", weight: 2 }
+                ]
+            },
+            
+            // 21-25: 冲突解决与长期关系
+            {
+                id: 21,
+                text: "当你们价值观出现冲突时，您希望伴侣：",
+                options: [
+                    { text: "理性辩论，追求逻辑一致性", type: "T", weight: 2 },
+                    { text: "分析差异，寻求共同点", type: "T", weight: 1 },
+                    { text: "尊重差异，避免伤害感情", type: "F", weight: 1 },
+                    { text: "高度重视情感和谐，愿意妥协", type: "F", weight: 2 }
+                ]
+            },
+            {
+                id: 22,
+                text: "在长期关系中，您希望伴侣的生活节奏：",
+                options: [
+                    { text: "规律稳定，可预测性强", type: "J", weight: 2 },
+                    { text: "大体规律但有变化空间", type: "J", weight: 1 },
+                    { text: "灵活多变，充满新鲜感", type: "P", weight: 1 },
+                    { text: "完全不可预测，充满惊喜", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 23,
+                text: "当您需要情感支持时，您希望伴侣：",
+                options: [
+                    { text: "通过社交活动带您散心", type: "E", weight: 2 },
+                    { text: "陪伴您并适度开导", type: "E", weight: 1 },
+                    { text: "给予安静陪伴和深度倾听", type: "I", weight: 1 },
+                    { text: "理解您需要独处的时间", type: "I", weight: 2 }
+                ]
+            },
+            {
+                id: 24,
+                text: "在庆祝特殊日子时，您希望伴侣：",
+                options: [
+                    { text: "精心策划，每个细节都到位", type: "S", weight: 2 },
+                    { text: "有准备但允许即兴发挥", type: "S", weight: 1 },
+                    { text: "创造独特难忘的体验", type: "N", weight: 1 },
+                    { text: "完全即兴，凭感觉创造惊喜", type: "N", weight: 2 }
+                ]
+            },
+            {
+                id: 25,
+                text: "当您犯错时，您希望伴侣：",
+                options: [
+                    { text: "直接指出错误，帮助您改正", type: "T", weight: 2 },
+                    { text: "理性分析错误原因和后果", type: "T", weight: 1 },
+                    { text: "委婉提醒，照顾您的自尊", type: "F", weight: 1 },
+                    { text: "先安慰情绪，再处理问题", type: "F", weight: 2 }
+                ]
+            },
+            
+            // 26-30: 深层次情感需求
+            {
+                id: 26,
+                text: "您希望伴侣如何看待承诺和责任感：",
+                options: [
+                    { text: "非常重视，言行一致", type: "J", weight: 2 },
+                    { text: "重视但理解特殊情况", type: "J", weight: 1 },
+                    { text: "灵活理解，不僵化", type: "P", weight: 1 },
+                    { text: "随性，承诺可根据情况调整", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 27,
+                text: "在亲密关系中，您希望伴侣的个人空间需求是：",
+                options: [
+                    { text: "需要较多独立时间和空间", type: "I", weight: 2 },
+                    { text: "适度独处但保持连接", type: "I", weight: 1 },
+                    { text: "较少独处，喜欢共同活动", type: "E", weight: 1 },
+                    { text: "几乎不需要独处，享受陪伴", type: "E", weight: 2 }
+                ]
+            },
+            {
+                id: 28,
+                text: "当面对生活重大变化时，您希望伴侣：",
+                options: [
+                    { text: "制定详细应对计划", type: "J", weight: 2 },
+                    { text: "有计划但保持调整空间", type: "J", weight: 1 },
+                    { text: "灵活适应，见招拆招", type: "P", weight: 1 },
+                    { text: "完全随性，相信船到桥头自然直", type: "P", weight: 2 }
+                ]
+            },
+            {
+                id: 29,
+                text: "在表达爱意时，您希望伴侣更注重：",
+                options: [
+                    { text: "实际行动和具体付出", type: "S", weight: 2 },
+                    { text: "实际关怀结合言语表达", type: "S", weight: 1 },
+                    { text: "深层情感连接和精神共鸣", type: "N", weight: 1 },
+                    { text: "浪漫想象和诗意表达", type: "N", weight: 2 }
+                ]
+            },
+            {
+                id: 30,
+                text: "您希望伴侣如何处理过去的感情经历：",
+                options: [
+                    { text: "理性分析，从中学习经验", type: "T", weight: 2 },
+                    { text: "客观看待，不影响现在", type: "T", weight: 1 },
+                    { text: "情感上释怀，珍惜当下", type: "F", weight: 1 },
+                    { text: "深度情感处理，完全放下", type: "F", weight: 2 }
+                ]
+            }
+        ];
+
+        // MBTI类型描述、心理学评语、卡通形象和年龄偏移因子
+        const mbtiTypes = {
+            "INFJ": { 
+                name: "提倡者", 
+                description: "富有想象力和战略性，有理想主义倾向，有强烈的个人诚信感和帮助他人的动力。",
+                psychologyComment: "INFJ是16种类型中最罕见的类型之一。他们具有强大的直觉和深刻的同理心，能够洞察他人未表达的情感和需求。在关系中，INFJ追求深度和意义，重视价值观的契合。",
+                cartoon: "🧙‍♂️", // 魔法师形象
+                ageOffsetFactor: 2.5,
+                compatibilityNotes: "INFJ通常在关系中寻求深度连接和精神共鸣。他们成熟较晚，最佳相遇时期是他们已完成自我探索阶段。",
+                developmentStage: "晚熟型",
+                relationshipStrength: "深度情感连接、忠诚专一、理解力强",
+                potentialChallenge: "可能过于理想主义、情感需求高、不擅表达"
+            },
+            "INFP": { 
+                name: "调解员", 
+                description: "诗意、善良、利他，总是渴望帮助好人好事，对可能性充满热情。",
+                psychologyComment: "INFP具有强烈的价值观和道德感，追求真实和意义。在关系中，INFP需要情感共鸣和智力上的连接。他们的开放心态和同情心使他们成为极佳的支持者。",
+                cartoon: "🧚‍♀️", // 精灵形象
+                ageOffsetFactor: 1.8,
+                compatibilityNotes: "INFP通常需要较长时间探索自我和价值观，最佳相遇时期是当他们已经建立稳定的自我认同后。",
+                developmentStage: "渐进型",
+                relationshipStrength: "真诚体贴、富有创意、情感深度",
+                potentialChallenge: "可能回避冲突、决策困难、过于敏感"
+            },
+            "ENFJ": { 
+                name: "主人公", 
+                description: "富有魅力、鼓舞人心、利他，天生有能力驾驭人际关系，带领团队。",
+                psychologyComment: "ENFJ关心他人的成长和幸福，善于激励和引导他人。在关系中，他们既是支持者又是导师。ENFJ具有敏锐的社交洞察力，能够感知群体动态和个人需求。",
+                cartoon: "👑", // 皇冠形象
+                ageOffsetFactor: 0.5,
+                compatibilityNotes: "ENFJ成熟较早，社交能力在青年时期就已显现。最佳相遇时期是他们已经发展出成熟的领导力和情感智慧后。",
+                developmentStage: "早熟型",
+                relationshipStrength: "热情支持、社交智慧、激励伴侣成长",
+                potentialChallenge: "可能过于关注他人、忽略自我需求、控制倾向"
+            },
+            "ENFP": { 
+                name: "竞选者", 
+                description: "热情、有创造力、社交自由，总能找到理由微笑，享受与他人建立联系。",
+                psychologyComment: "ENFP善于发现他人的潜力，并鼓励他人成长。他们的自发性和对生活的热爱使关系充满惊喜。ENFP具有丰富的想象力和乐观精神。",
+                cartoon: "🎭", // 戏剧面具形象
+                ageOffsetFactor: -0.5,
+                compatibilityNotes: "ENFP人格在20岁左右基本形成，但可能需要到25-28岁才能稳定下来。最佳相遇时期是他们已经找到生活方向但仍保持开放心态时。",
+                developmentStage: "探索型",
+                relationshipStrength: "充满活力、创意无限、乐观积极",
+                potentialChallenge: "可能缺乏坚持、注意力分散、逃避承诺"
+            },
+            "INTJ": { 
+                name: "建筑师", 
+                description: "具有战略思维，喜欢为一切事物制定计划，用理性和逻辑看待世界。",
+                psychologyComment: "INTJ擅长长期规划并追求知识和能力。在关系中，他们忠诚且重视智力层面的连接。INTJ具有强大的分析能力和战略思维。",
+                cartoon: "🏛️", // 建筑形象
+                ageOffsetFactor: 3.2,
+                compatibilityNotes: "INTJ是典型的大器晚成型人格，他们的智慧和战略能力通常在30岁后才完全展现。最佳相遇时期是他们已经建立专业能力但仍对关系开放时。",
+                developmentStage: "大器晚成型",
+                relationshipStrength: "忠诚可靠、智力匹配、长远规划",
+                potentialChallenge: "可能情感表达不足、过于理性、固执己见"
+            },
+            "INTP": { 
+                name: "逻辑学家", 
+                description: "创新发明家，对知识有着无止境的渴望，喜欢用逻辑分析解决问题。",
+                psychologyComment: "INTP享受智力挑战和理论探索。在关系中，他们需要智力上的共鸣和自由探索的空间。INTP具有出色的逻辑思维和创新能力。",
+                cartoon: "🔬", // 科学家形象
+                ageOffsetFactor: 2.8,
+                compatibilityNotes: "INTP的智力成熟较早，但情感成熟可能较晚。最佳相遇时期是他们已经开始关注人际关系价值时。",
+                developmentStage: "智力早熟型",
+                relationshipStrength: "智力刺激、独立空间、创新思维",
+                potentialChallenge: "可能过于抽象、情感疏离、拖延决策"
+            },
+            "ENTJ": { 
+                name: "指挥官", 
+                description: "大胆、富有想象力、意志强大，是天生的领导者，善于发现低效并制定解决方案。",
+                psychologyComment: "ENTJ重视效率和能力，善于组织和执行计划。在关系中，他们是保护者和推动者。ENTJ具有强大的决策能力和目标导向。",
+                cartoon: "⚔️", // 剑与盾形象
+                ageOffsetFactor: 1.5,
+                compatibilityNotes: "ENTJ成熟较早，领导能力在青年时期就已显现。最佳相遇时期是他们已经取得一定成就但仍寻求成长伙伴时。",
+                developmentStage: "领导早熟型",
+                relationshipStrength: "果断有力、目标明确、保护欲强",
+                potentialChallenge: "可能过于强势、控制欲强、忽略情感"
+            },
+            "ENTP": { 
+                name: "辩论家", 
+                description: "聪明好奇，喜欢智力挑战，善于阅读他人，辩论是他们的激情所在。",
+                psychologyComment: "ENTP享受思想交锋和探索各种可能性。在关系中，他们带来刺激和活力，喜欢保持关系的动态性。ENTP具有快速学习和适应能力。",
+                cartoon: "🎯", // 靶心形象
+                ageOffsetFactor: 0.8,
+                compatibilityNotes: "ENTP人格在20岁中期基本形成，但可能需要到28岁左右才能稳定。最佳相遇时期是他们已经探索足够但仍保持好奇心时。",
+                developmentStage: "多变型",
+                relationshipStrength: "机智幽默、思维敏捷、保持新鲜感",
+                potentialChallenge: "可能缺乏深度、善变、逃避承诺"
+            },
+            "ISTJ": { 
+                name: "物流师", 
+                description: "务实、事实导向、可靠，重视传统和忠诚，是社会的稳定基石。",
+                psychologyComment: "ISTJ重视承诺和稳定性，是值得信赖的伴侣。在关系中，他们通过实际行动表达关爱。ISTJ具有强大的责任感和务实精神。",
+                cartoon: "📊", // 图表形象
+                ageOffsetFactor: -1.2,
+                compatibilityNotes: "ISTJ成熟较早，责任感和稳定性在青年时期就已形成。最佳相遇时期是他们已经建立生活基础并寻求稳定关系时。",
+                developmentStage: "稳定早熟型",
+                relationshipStrength: "可靠稳定、实际支持、忠诚专一",
+                potentialChallenge: "可能缺乏灵活性、过于传统、情感表达不足"
+            },
+            "ISFJ": { 
+                name: "守护者", 
+                description: "非常专注、温暖、乐于助人，总是保护所爱之人，是人际关系中的粘合剂。",
+                psychologyComment: "ISFJ通过实际行动关心他人，重视家庭和传统。在关系中，他们是无私的支持者。ISFJ具有强大的关怀能力和实用智慧。",
+                cartoon: "🛡️", // 盾牌形象
+                ageOffsetFactor: -2.0,
+                compatibilityNotes: "ISFJ通常较早寻求稳定关系，最佳相遇时期是他们已经准备好承担家庭责任时。",
+                developmentStage: "关怀早熟型",
+                relationshipStrength: "体贴关怀、实际付出、家庭责任感",
+                potentialChallenge: "可能过于自我牺牲、回避冲突、难以拒绝"
+            },
+            "ESTJ": { 
+                name: "总经理", 
+                description: "出色的管理者，善于管理事务和人，是传统和秩序的维护者，重视诚信。",
+                psychologyComment: "ESTJ重视效率和结构，是可靠的决策者。在关系中，他们提供稳定性和实际支持。ESTJ具有强大的组织能力和领导力。",
+                cartoon: "💼", // 公文包形象
+                ageOffsetFactor: -0.8,
+                compatibilityNotes: "ESTJ成熟较早，组织能力在青年时期就已显现。最佳相遇时期是他们已经建立事业基础并寻求稳定伙伴时。",
+                developmentStage: "组织早熟型",
+                relationshipStrength: "组织能力、实际支持、责任感强",
+                potentialChallenge: "可能缺乏灵活性、过于控制、忽略情感"
+            },
+            "ESFJ": { 
+                name: "执政官", 
+                description: "关心他人、受欢迎、有责任心，喜欢帮助他人，营造和谐的环境。",
+                psychologyComment: "ESFJ重视社会和谐，擅长营造温馨的氛围。在关系中，他们充满关怀且善于表达情感。ESFJ具有强大的社交能力和关怀精神。",
+                cartoon: "🎪", // 马戏团帐篷形象
+                ageOffsetFactor: -1.5,
+                compatibilityNotes: "ESFJ通常较早寻求稳定关系，最佳相遇时期是他们已经建立社交网络并准备好投入关系时。",
+                developmentStage: "社交早熟型",
+                relationshipStrength: "热情关怀、社交智慧、营造和谐",
+                potentialChallenge: "可能过于关注他人评价、回避冲突、自我牺牲"
+            },
+            "ISTP": { 
+                name: "鉴赏家", 
+                description: "大胆务实，擅长使用工具，喜欢分析和解决问题，享受当下时刻。",
+                psychologyComment: "ISTP活在当下，享受自由和自发性。在关系中，他们通过行动而非言语表达关心。ISTP具有强大的实践能力和冷静分析能力。",
+                cartoon: "🔧", // 工具形象
+                ageOffsetFactor: 0.2,
+                compatibilityNotes: "ISTP人格在20岁中期基本形成，但可能需要到27岁左右才能完全稳定。最佳相遇时期是他们已经发展出责任感但仍保持自由时。",
+                developmentStage: "实践型",
+                relationshipStrength: "冷静务实、动手能力强、给予空间",
+                potentialChallenge: "可能情感表达不足、过于独立、回避承诺"
+            },
+            "ISFP": { 
+                name: "探险家", 
+                description: "灵活有魅力，总是愿意尝试新事物，享受当下，对周围环境敏感。",
+                psychologyComment: "ISFP重视和谐与美感，活在当下。在关系中，他们体贴且重视情感连接的真实性。ISFP具有强大的审美能力和敏感度。",
+                cartoon: "🎨", // 调色板形象
+                ageOffsetFactor: -0.5,
+                compatibilityNotes: "ISFP通常需要时间探索自我和兴趣，最佳相遇时期是他们已经找到表达方式但仍保持开放时。",
+                developmentStage: "艺术型",
+                relationshipStrength: "温柔体贴、审美品味、活在当下",
+                potentialChallenge: "可能回避冲突、缺乏规划、过于敏感"
+            },
+            "ESTP": { 
+                name: "企业家", 
+                description: "聪明、精力充沛、感知力强，享受冒险，擅长在危机中快速思考。",
+                psychologyComment: "ESTP享受挑战和冒险，喜欢活跃的生活方式。在关系中，他们带来兴奋和活力。ESTP具有强大的应变能力和实践智慧。",
+                cartoon: "🎲", // 骰子形象
+                ageOffsetFactor: 0.5,
+                compatibilityNotes: "ESTP人格在20岁中期基本形成，但可能需要到28岁左右才能稳定。最佳相遇时期是他们已经积累足够经验但仍保持活力时。",
+                developmentStage: "行动型",
+                relationshipStrength: "充满活力、应变能力强、带来刺激",
+                potentialChallenge: "可能缺乏深度、冲动决策、逃避承诺"
+            },
+            "ESFP": { 
+                name: "表演者", 
+                description: "自发、精力充沛、热情，喜欢成为关注的焦点，享受与他人一起生活。",
+                psychologyComment: "ESFP享受生活，善于营造欢乐氛围。在关系中，他们充满激情且善于表达情感。ESFP具有强大的社交能力和生活热情。",
+                cartoon: "🎪", // 表演者形象
+                ageOffsetFactor: -0.8,
+                compatibilityNotes: "ESFP通常较早投入社交生活，最佳相遇时期是他们已经发展出一定成熟度但仍保持热情时。",
+                developmentStage: "表现型",
+                relationshipStrength: "热情开朗、营造快乐、情感表达",
+                potentialChallenge: "可能缺乏深度、逃避严肃话题、注意力分散"
+            }
+        };
+
+        // MBTI匹配兼容性矩阵 - 基于心理学研究和关系咨询数据
+        const compatibilityMatrix = {
+            "INFJ": { best: ["ENFP", "ENTP"], good: ["ENFJ", "INFP", "INTJ"], fair: ["INTP", "INFJ", "ISFJ"] },
+            "INFP": { best: ["ENFJ", "ENTJ"], good: ["INFJ", "ENFP", "INTJ"], fair: ["INTP", "INFP", "ISFP"] },
+            "ENFJ": { best: ["INFP", "ISFP"], good: ["INFJ", "ENFP", "INTJ"], fair: ["ENTJ", "ENFJ", "ESFJ"] },
+            "ENFP": { best: ["INFJ", "INTJ"], good: ["INFP", "ENFJ", "ENTP"], fair: ["INTP", "ENFP", "ENTJ"] },
+            "INTJ": { best: ["ENFP", "ENTP"], good: ["INFJ", "INFP", "INTP"], fair: ["ENTJ", "INTJ", "ISTJ"] },
+            "INTP": { best: ["ENTJ", "ESTJ"], good: ["INTJ", "INFJ", "ENFP"], fair: ["INFP", "INTP", "ENTP"] },
+            "ENTJ": { best: ["INTP", "INFP"], good: ["INTJ", "ENTP", "ESTJ"], fair: ["ENFJ", "ENTJ", "ESTP"] },
+            "ENTP": { best: ["INFJ", "INTJ"], good: ["ENFP", "ENTJ", "INTP"], fair: ["ENFJ", "ENTP", "ESTP"] },
+            "ISTJ": { best: ["ESFP", "ISFP"], good: ["ESTJ", "ISTJ", "ISFJ"], fair: ["INTJ", "ISTJ", "ESTP"] },
+            "ISFJ": { best: ["ESFP", "ESTP"], good: ["ISTJ", "ISFJ", "ESTJ"], fair: ["INFJ", "ISFJ", "ESFJ"] },
+            "ESTJ": { best: ["ISFP", "ISTP"], good: ["ISTJ", "ESTJ", "ESFJ"], fair: ["ENTJ", "ESTJ", "ISTP"] },
+            "ESFJ": { best: ["ISFP", "ISTP"], good: ["ESFJ", "ISFJ", "ESTJ"], fair: ["ENFJ", "ESFJ", "ESTP"] },
+            "ISTP": { best: ["ESFJ", "ESTJ"], good: ["ISTP", "ISFP", "ESTP"], fair: ["ISTJ", "ISFJ", "ESTJ"] },
+            "ISFP": { best: ["ESTJ", "ESFJ"], good: ["ISFP", "ISTP", "ESFP"], fair: ["ISFJ", "ISTJ", "ENFJ"] },
+            "ESTP": { best: ["ISFJ", "ISTJ"], good: ["ESTP", "ESFP", "ISTP"], fair: ["ESTJ", "ESFJ", "ENTJ"] },
+            "ESFP": { best: ["ISTJ", "ISFJ"], good: ["ESFP", "ESTP", "ISFP"], fair: ["ESFJ", "ESTJ", "ENFP"] }
+        };
+
+        // 初始化变量
+        let userAnswers = {
+            E: 0, I: 0,
+            S: 0, N: 0,
+            T: 0, F: 0,
+            J: 0, P: 0
+        };
+        
+        let selectedOptions = new Array(questions.length).fill(null);
+
+        // 初始化问题
+        function initializeQuestions() {
+            const questionsContainer = document.getElementById('questionsContainer');
+            questionsContainer.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.innerHTML = `
+                    <div class="question-title">${question.id}. ${question.text}</div>
+                    <div class="options">
+                        ${question.options.map((option, optIndex) => `
+                            <div class="option" data-question-id="${question.id}" data-option-index="${optIndex}">
+                                <input type="radio" name="question${question.id}" id="q${question.id}o${optIndex}">
+                                <label class="option-text" for="q${question.id}o${optIndex}">${option.text}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                questionsContainer.appendChild(questionElement);
+            });
+            
+            // 添加选项点击事件
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = parseInt(this.getAttribute('data-question-id'));
+                    const optionIndex = parseInt(this.getAttribute('data-option-index'));
+                    
+                    // 清除同问题的其他选项的选择状态
+                    const questionOptions = document.querySelectorAll(`.option[data-question-id="${questionId}"]`);
+                    questionOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                        opt.querySelector('input').checked = false;
+                    });
+                    
+                    // 设置当前选项为选中状态
+                    this.classList.add('selected');
+                    this.querySelector('input').checked = true;
+                    
+                    // 保存用户答案
+                    const question = questions.find(q => q.id === questionId);
+                    const selectedOption = question.options[optionIndex];
+                    
+                    // 移除之前的选择（如果有）
+                    if (selectedOptions[questionId - 1] !== null) {
+                        const previousOption = questions[questionId - 1].options[selectedOptions[questionId - 1]];
+                        userAnswers[previousOption.type] -= previousOption.weight || 1;
+                    }
+                    
+                    // 添加新选择
+                    selectedOptions[questionId - 1] = optionIndex;
+                    userAnswers[selectedOption.type] += selectedOption.weight || 1;
+                    
+                    // 更新进度
+                    updateProgress();
+                });
+            });
+        }
+        
+        // 更新进度
+        function updateProgress() {
+            const answeredCount = selectedOptions.filter(option => option !== null).length;
+            const progressInfo = document.getElementById('progressInfo');
+            progressInfo.textContent = `已回答 ${answeredCount}/${questions.length} 个问题`;
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = answeredCount < questions.length;
+        }
+        
+        // 计算理想伴侣的MBTI类型
+        function calculateIdealPartnerMBTI() {
+            let idealPartnerMBTI = "";
+            
+            // E/I维度 - 使用加权分数
+            idealPartnerMBTI += userAnswers.E > userAnswers.I ? "E" : "I";
+            
+            // S/N维度
+            idealPartnerMBTI += userAnswers.S > userAnswers.N ? "S" : "N";
+            
+            // T/F维度
+            idealPartnerMBTI += userAnswers.T > userAnswers.F ? "T" : "F";
+            
+            // J/P维度
+            idealPartnerMBTI += userAnswers.J > userAnswers.P ? "J" : "P";
+            
+            return idealPartnerMBTI;
+        }
+        
+        // 计算匹配度 - 改进版，确保结果不冲突
+        function calculateMatches(idealPartnerMBTI) {
+            const matches = [];
+            const compatibility = compatibilityMatrix[idealPartnerMBTI];
+            
+            // 如果没有找到兼容性数据，返回空数组
+            if (!compatibility) return matches;
+            
+            // 计算用户选择的特征强度（用于个性化匹配度）
+            const totalScore = Object.values(userAnswers).reduce((a, b) => a + b, 0);
+            const preferenceStrength = totalScore / 30; // 平均每题得分
+            
+            // 已使用的分数，避免重复
+            const usedScores = new Set();
+            
+            // 将用户选择的理想类型作为第一个结果
+            if (mbtiTypes[idealPartnerMBTI]) {
+                // 基础匹配度 + 个性化调整
+                let baseScore = 95.0;
+                let personalization = Math.min(4.0, preferenceStrength * 2); // 偏好强度影响
+                let randomVariation = 0;
+                
+                // 确保分数不重复
+                let finalScore;
+                do {
+                    randomVariation = (Math.random() * 4) - 2; // 小范围随机变化
+                    finalScore = Math.min(99.5, Math.max(94.0, baseScore + personalization + randomVariation));
+                    // 保留两位小数
+                    finalScore = parseFloat(finalScore.toFixed(2));
+                } while (usedScores.has(finalScore));
+                
+                usedScores.add(finalScore);
+                
+                matches.push({
+                    type: idealPartnerMBTI,
+                    score: finalScore,
+                    name: mbtiTypes[idealPartnerMBTI].name,
+                    description: mbtiTypes[idealPartnerMBTI].description,
+                    psychologyComment: mbtiTypes[idealPartnerMBTI].psychologyComment,
+                    cartoon: mbtiTypes[idealPartnerMBTI].cartoon,
+                    ageOffsetFactor: mbtiTypes[idealPartnerMBTI].ageOffsetFactor,
+                    compatibility: "理想类型匹配",
+                    developmentStage: mbtiTypes[idealPartnerMBTI].developmentStage,
+                    compatibilityNotes: mbtiTypes[idealPartnerMBTI].compatibilityNotes,
+                    relationshipStrength: mbtiTypes[idealPartnerMBTI].relationshipStrength,
+                    potentialChallenge: mbtiTypes[idealPartnerMBTI].potentialChallenge
+                });
+            }
+            
+            // 为最佳匹配类型计算匹配度
+            compatibility.best.forEach(type => {
+                if (mbtiTypes[type] && type !== idealPartnerMBTI) {
+                    // 基础匹配度 + 个性化调整
+                    let baseScore = 88.0;
+                    let personalization = Math.min(8.0, preferenceStrength * 2); // 偏好强度影响
+                    let randomVariation = 0;
+                    
+                    // 确保分数不重复
+                    let finalScore;
+                    do {
+                        randomVariation = (Math.random() * 6) - 2; // 小范围随机变化
+                        finalScore = Math.min(94.0, Math.max(85.0, baseScore + personalization + randomVariation));
+                        // 保留两位小数
+                        finalScore = parseFloat(finalScore.toFixed(2));
+                    } while (usedScores.has(finalScore));
+                    
+                    usedScores.add(finalScore);
+                    
+                    matches.push({
+                        type: type,
+                        score: finalScore,
+                        name: mbtiTypes[type].name,
+                        description: mbtiTypes[type].description,
+                        psychologyComment: mbtiTypes[type].psychologyComment,
+                        cartoon: mbtiTypes[type].cartoon,
+                        ageOffsetFactor: mbtiTypes[type].ageOffsetFactor,
+                        compatibility: "灵魂伴侣级匹配",
+                        developmentStage: mbtiTypes[type].developmentStage,
+                        compatibilityNotes: mbtiTypes[type].compatibilityNotes,
+                        relationshipStrength: mbtiTypes[type].relationshipStrength,
+                        potentialChallenge: mbtiTypes[type].potentialChallenge
+                    });
+                }
+            });
+            
+            // 为良好匹配类型计算匹配度
+            compatibility.good.forEach(type => {
+                if (mbtiTypes[type] && type !== idealPartnerMBTI && !matches.find(m => m.type === type)) {
+                    let baseScore = 75.0;
+                    let personalization = Math.min(10.0, preferenceStrength * 2.5);
+                    let randomVariation = 0;
+                    
+                    let finalScore;
+                    do {
+                        randomVariation = (Math.random() * 8) - 3;
+                        finalScore = Math.min(84.0, Math.max(70.0, baseScore + personalization + randomVariation));
+                        // 保留两位小数
+                        finalScore = parseFloat(finalScore.toFixed(2));
+                    } while (usedScores.has(finalScore));
+                    
+                    usedScores.add(finalScore);
+                    
+                    matches.push({
+                        type: type,
+                        score: finalScore,
+                        name: mbtiTypes[type].name,
+                        description: mbtiTypes[type].description,
+                        psychologyComment: mbtiTypes[type].psychologyComment,
+                        cartoon: mbtiTypes[type].cartoon,
+                        ageOffsetFactor: mbtiTypes[type].ageOffsetFactor,
+                        compatibility: "高度兼容匹配",
+                        developmentStage: mbtiTypes[type].developmentStage,
+                        compatibilityNotes: mbtiTypes[type].compatibilityNotes,
+                        relationshipStrength: mbtiTypes[type].relationshipStrength,
+                        potentialChallenge: mbtiTypes[type].potentialChallenge
+                    });
+                }
+            });
+            
+            // 为一般匹配类型计算匹配度
+            compatibility.fair.forEach(type => {
+                if (mbtiTypes[type] && type !== idealPartnerMBTI && !matches.find(m => m.type === type)) {
+                    let baseScore = 62.0;
+                    let personalization = Math.min(12.0, preferenceStrength * 3);
+                    let randomVariation = 0;
+                    
+                    let finalScore;
+                    do {
+                        randomVariation = (Math.random() * 10) - 4;
+                        finalScore = Math.min(74.0, Math.max(58.0, baseScore + personalization + randomVariation));
+                        // 保留两位小数
+                        finalScore = parseFloat(finalScore.toFixed(2));
+                    } while (usedScores.has(finalScore));
+                    
+                    usedScores.add(finalScore);
+                    
+                    matches.push({
+                        type: type,
+                        score: finalScore,
+                        name: mbtiTypes[type].name,
+                        description: mbtiTypes[type].description,
+                        psychologyComment: mbtiTypes[type].psychologyComment,
+                        cartoon: mbtiTypes[type].cartoon,
+                        ageOffsetFactor: mbtiTypes[type].ageOffsetFactor,
+                        compatibility: "良好潜在匹配",
+                        developmentStage: mbtiTypes[type].developmentStage,
+                        compatibilityNotes: mbtiTypes[type].compatibilityNotes,
+                        relationshipStrength: mbtiTypes[type].relationshipStrength,
+                        potentialChallenge: mbtiTypes[type].potentialChallenge
+                    });
+                }
+            });
+            
+            // 按匹配度排序
+            matches.sort((a, b) => b.score - a.score);
+            
+            return matches;
+        }
+        
+        // 计算相遇年龄 - 基于人格发展心理学
+        function calculateEncounterAge(userAge, ageOffsetFactor, developmentStage) {
+            // 获取用户当前年龄
+            let baseAge = parseInt(userAge) || 25;
+            
+            // 根据人格发展心理学确定基础相遇年龄
+            let baseEncounterAge;
+            
+            // 不同发展阶段的基准相遇年龄
+            const developmentStageAges = {
+                "晚熟型": 28,
+                "大器晚成型": 30,
+                "渐进型": 26,
+                "早熟型": 24,
+                "探索型": 27,
+                "智力早熟型": 29,
+                "领导早熟型": 25,
+                "多变型": 28,
+                "稳定早熟型": 23,
+                "关怀早熟型": 22,
+                "组织早熟型": 24,
+                "社交早熟型": 23,
+                "实践型": 26,
+                "艺术型": 25,
+                "行动型": 27,
+                "表现型": 24
+            };
+            
+            baseEncounterAge = developmentStageAges[developmentStage] || 26;
+            
+            // 年龄偏移因子调整（基于心理学研究）
+            let ageAdjustment = ageOffsetFactor * 1.5;
+            
+            // 用户当前年龄与基准相遇年龄的差异
+            let ageDifferenceFromBase = baseAge - baseEncounterAge;
+            
+            // 计算相遇时的用户年龄
+            let timeToEncounter;
+            
+            if (ageDifferenceFromBase < -5) {
+                // 用户年龄明显小于基准相遇年龄
+                timeToEncounter = Math.abs(ageDifferenceFromBase) + Math.floor(Math.random() * 3);
+            } else if (ageDifferenceFromBase > 5) {
+                // 用户年龄明显大于基准相遇年龄
+                timeToEncounter = -Math.floor(Math.random() * 3); // 可能在近期
+            } else {
+                // 用户年龄接近基准相遇年龄
+                timeToEncounter = Math.floor(Math.random() * 6) - 2; // -2到+3年
+            }
+            
+            // 计算相遇时的用户年龄
+            let encounterUserAge = baseAge + timeToEncounter;
+            
+            // 确保年龄合理
+            encounterUserAge = Math.max(18, Math.min(70, encounterUserAge));
+            
+            // 计算伴侣年龄
+            let partnerAge = encounterUserAge + ageAdjustment + (Math.floor(Math.random() * 5) - 2);
+            partnerAge = Math.max(18, Math.min(70, partnerAge));
+            
+            // 确定相遇时机描述
+            let timingDescription;
+            if (timeToEncounter < 0) {
+                timingDescription = "近期";
+            } else if (timeToEncounter <= 2) {
+                timingDescription = "不久将来";
+            } else if (timeToEncounter <= 5) {
+                timingDescription = "未来几年内";
+            } else {
+                timingDescription = "较远未来";
+            }
+            
+            // 确定相遇场景（基于MBTI类型）
+            let encounterScenarios = [
+                "学习或专业发展场合",
+                "共同兴趣社群或活动",
+                "工作或职业环境中",
+                "朋友介绍或社交聚会",
+                "旅行或户外活动中",
+                "文化艺术展览或演出",
+                "志愿服务或公益项目",
+                "线上社群或学习平台"
+            ];
+            
+            let scenarioIndex = Math.floor(Math.random() * encounterScenarios.length);
+            
+            // 计算年龄差并生成合适的描述
+            const ageDifference = partnerAge - encounterUserAge;
+            let ageDifferenceText;
+            
+            if (ageDifference > 0) {
+                ageDifferenceText = `比您年长${ageDifference}岁`;
+            } else if (ageDifference < 0) {
+                ageDifferenceText = `比您年轻${-ageDifference}岁`;
+            } else {
+                ageDifferenceText = "与您年龄相仿";
+            }
+            
+            return {
+                partnerAge: Math.round(partnerAge),
+                encounterUserAge: Math.round(encounterUserAge),
+                ageDifference: ageDifference,
+                ageDifferenceText: ageDifferenceText,
+                timing: timingDescription,
+                yearsToEncounter: timeToEncounter,
+                encounterScenario: encounterScenarios[scenarioIndex],
+                baseEncounterAge: baseEncounterAge
+            };
+        }
+        
+        // 显示结果
+        function showResults() {
+            const idealPartnerMBTI = calculateIdealPartnerMBTI();
+            const matches = calculateMatches(idealPartnerMBTI);
+            const userAge = parseInt(document.getElementById('userAge').value) || 25;
+            
+            // 切换到结果视图
+            document.getElementById('testSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+            
+            // 显示匹配结果
+            const resultsContainer = document.getElementById('resultsContainer');
+            resultsContainer.innerHTML = '';
+            
+            // 显示前6个匹配结果
+            const topMatches = matches.slice(0, 6);
+            
+            topMatches.forEach((match, index) => {
+                // 计算相遇年龄
+                const ageInfo = calculateEncounterAge(userAge, match.ageOffsetFactor, match.developmentStage);
+                
+                const resultItem = document.createElement('div');
+                resultItem.className = `result-item ${index === 0 ? 'top-match' : ''}`;
+                resultItem.innerHTML = `
+                    <div>
+                        <div class="mbti-type">${match.type} - ${match.name}</div>
+                        <div class="compatibility-level">${match.compatibility}</div>
+                        <div class="match-bar">
+                            <div class="match-fill" data-width="${match.score}%"></div>
+                        </div>
+                    </div>
+                    <div class="match-percentage">${match.score.toFixed(2)}%</div>
+                `;
+                resultsContainer.appendChild(resultItem);
+                
+                // 延迟设置宽度以触发动画
+                setTimeout(() => {
+                    resultItem.querySelector('.match-fill').style.width = `${match.score}%`;
+                }, 100 + index * 100);
+                
+                // 为第一个结果（最佳匹配）显示详细信息
+                if (index === 0) {
+                    const mbtiInfo = document.getElementById('mbtiInfo');
+                    
+                    // 计算维度百分比
+                    const ePercent = Math.round(userAnswers.E/(userAnswers.E+userAnswers.I)*100) || 50;
+                    const sPercent = Math.round(userAnswers.S/(userAnswers.S+userAnswers.N)*100) || 50;
+                    const tPercent = Math.round(userAnswers.T/(userAnswers.T+userAnswers.F)*100) || 50;
+                    const jPercent = Math.round(userAnswers.J/(userAnswers.J+userAnswers.P)*100) || 50;
+                    
+                    // 计算颜色和趋势
+                    const getColorAndTrend = (percent) => {
+                        if (percent >= 70) return { color: "#4caf50", trend: "强烈倾向" };
+                        if (percent >= 60) return { color: "#8bc34a", trend: "明显倾向" };
+                        if (percent >= 55) return { color: "#cddc39", trend: "轻微倾向" };
+                        if (percent >= 45) return { color: "#ffeb3b", trend: "较为平衡" };
+                        if (percent >= 40) return { color: "#ffc107", trend: "轻微倾向" };
+                        if (percent >= 30) return { color: "#ff9800", trend: "明显倾向" };
+                        return { color: "#f44336", trend: "强烈倾向" };
+                    };
+                    
+                    // 获取各个维度的分析
+                    const eAnalysis = getColorAndTrend(ePercent);
+                    const sAnalysis = getColorAndTrend(sPercent);
+                    const tAnalysis = getColorAndTrend(tPercent);
+                    const jAnalysis = getColorAndTrend(jPercent);
+                    
+                    // 确定用户自身的倾向类型
+                    const userTendency = (userAnswers.E > userAnswers.I ? "E" : "I") + 
+                                        (userAnswers.S > userAnswers.N ? "S" : "N") + 
+                                        (userAnswers.T > userAnswers.F ? "T" : "F") + 
+                                        (userAnswers.J > userAnswers.P ? "J" : "P");
+                    
+                    mbtiInfo.innerHTML = `
+                        <div class="result-header">
+                            <div class="cartoon-avatar">${match.cartoon}</div>
+                            <div class="result-header-text">
+                                <div class="mbti-name">最佳匹配：${match.type} (${match.name})</div>
+                                <div class="mbti-description"><strong>人格描述：</strong>${match.description}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mbti-details">
+                            <div class="mbti-detail-item">
+                                <div class="detail-title">匹配度</div>
+                                <div class="detail-value">${match.score.toFixed(2)}%</div>
+                            </div>
+                            <div class="mbti-detail-item">
+                                <div class="detail-title">兼容级别</div>
+                                <div class="detail-value">${match.compatibility}</div>
+                            </div>
+                            <div class="mbti-detail-item">
+                                <div class="detail-title">发展类型</div>
+                                <div class="detail-value">${match.developmentStage}</div>
+                            </div>
+                            <div class="mbti-detail-item">
+                                <div class="detail-title">人格稀有度</div>
+                                <div class="detail-value">${match.type === "INFJ" || match.type === "INTJ" ? "罕见" : match.type === "ENTJ" || match.type === "ENTP" ? "较少" : "常见"}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="psychology-comment">
+                            <strong><i class="fas fa-brain"></i> 心理学深度分析：</strong>
+                            <p>${match.psychologyComment}</p>
+                            <p><strong>发展特点：</strong>${match.type}属于${match.developmentStage}人格，${match.compatibilityNotes}</p>
+                        </div>
+                        
+                        <div class="relationship-tips">
+                            <strong><i class="fas fa-heart"></i> 恋爱关系优势：</strong>
+                            <p>${match.relationshipStrength}</p>
+                            <p><strong>相处建议：</strong>与${match.type}类型相处时，${match.type.includes('F') ? '注重情感表达和共情理解' : '注重理性沟通和逻辑清晰'}, ${match.type.includes('J') ? '尊重他们的计划和条理性' : '给予他们足够的自由和灵活性'}。</p>
+                        </div>
+                        
+                        <div class="relationship-warning">
+                            <strong><i class="fas fa-exclamation-triangle"></i> 潜在挑战提醒：</strong>
+                            <p>${match.potentialChallenge}</p>
+                            <p><strong>冲突预防：</strong>${match.type.includes('T') ? '避免情感绑架，用事实和逻辑沟通' : '避免过于直接的批评，注意表达方式'}, ${match.type.includes('E') ? '给予足够的社交空间' : '尊重他们的独处需求'}。</p>
+                        </div>
+                        
+                        <div class="encounter-age">
+                            <strong><i class="fas fa-crystal-ball"></i> 缘分时机预测：</strong>
+                            <p>根据${match.developmentStage}人格的发展规律，${match.type}类型通常在<strong>${ageInfo.baseEncounterAge}岁左右</strong>进入关系稳定期。</p>
+                            <p><strong>最佳相遇时机：</strong>您最有可能在 <strong>${ageInfo.encounterUserAge}岁</strong> （${ageInfo.timing}）遇到您的${match.type}型理想伴侣。</p>
+                            <p><strong>年龄兼容性：</strong>对方可能${ageInfo.ageDifferenceText}。</p>
+                            <p><strong>可能相遇场景：</strong>${ageInfo.encounterScenario}。根据人格社会学研究，${match.type.includes('E') ? '外向型人格' : '内向型人格'}通常在此类场景中更容易建立深度连接。</p>
+                            <p><small>*预测基于人格发展心理学研究和生命周期理论，结合了${match.type}类型的人格发展规律和您当前的生命阶段。</small></p>
+                        </div>
+                        
+                        <div class="dimension-analysis">
+                            <strong><i class="fas fa-chart-line"></i> 您的择偶偏好维度分析：</strong>
+                            <p>根据您的选择，我们分析了您在四个核心人格维度上的偏好强度：</p>
+                            
+                            <div class="dimension-item">
+                                <div class="dimension-label">
+                                    <span><strong>外向(E) vs 内向(I)：</strong> ${userAnswers.E > userAnswers.I ? "偏好外向型伴侣" : "偏好内向型伴侣"}</span>
+                                    <span>${eAnalysis.trend}</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill" style="background-color: ${eAnalysis.color};" data-width="${userAnswers.E > userAnswers.I ? ePercent : 100-ePercent}%"></div>
+                                </div>
+                                <div style="font-size: 0.85rem; color: #666;">
+                                    您${userAnswers.E > userAnswers.I ? `${ePercent}%倾向于外向型伴侣` : `${100-ePercent}%倾向于内向型伴侣`}。${userAnswers.E > userAnswers.I ? "您希望伴侣在社交中活跃主动，能够带动关系发展。" : "您更欣赏伴侣的深度思考和内在丰富性，享受安静的二人世界。"}
+                                </div>
+                            </div>
+                            
+                            <div class="dimension-item">
+                                <div class="dimension-label">
+                                    <span><strong>实感(S) vs 直觉(N)：</strong> ${userAnswers.S > userAnswers.N ? "偏好实感型伴侣" : "偏好直觉型伴侣"}</span>
+                                    <span>${sAnalysis.trend}</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill" style="background-color: ${sAnalysis.color};" data-width="${userAnswers.S > userAnswers.N ? sPercent : 100-sPercent}%"></div>
+                                </div>
+                                <div style="font-size: 0.85rem; color: #666;">
+                                    您${userAnswers.S > userAnswers.N ? `${sPercent}%倾向于实感型伴侣` : `${100-sPercent}%倾向于直觉型伴侣`}。${userAnswers.S > userAnswers.N ? "您看重伴侣的务实性和对现实细节的关注，喜欢稳定可靠的关系。" : "您欣赏伴侣的想象力和对可能性的探索，享受充满创意的关系。"}
+                                </div>
+                            </div>
+                            
+                            <div class="dimension-item">
+                                <div class="dimension-label">
+                                    <span><strong>思考(T) vs 情感(F)：</strong> ${userAnswers.T > userAnswers.F ? "偏好思考型伴侣" : "偏好情感型伴侣"}</span>
+                                    <span>${tAnalysis.trend}</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill" style="background-color: ${tAnalysis.color};" data-width="${userAnswers.T > userAnswers.F ? tPercent : 100-tPercent}%"></div>
+                                </div>
+                                <div style="font-size: 0.85rem; color: #666;">
+                                    您${userAnswers.T > userAnswers.F ? `${tPercent}%倾向于思考型伴侣` : `${100-tPercent}%倾向于情感型伴侣`}。${userAnswers.T > userAnswers.F ? "您重视伴侣的理性和逻辑能力，欣赏客观公正的决策方式。" : "您看重伴侣的共情能力和情感表达，希望建立温暖和谐的关系。"}
+                                </div>
+                            </div>
+                            
+                            <div class="dimension-item">
+                                <div class="dimension-label">
+                                    <span><strong>判断(J) vs 感知(P)：</strong> ${userAnswers.J > userAnswers.P ? "偏好判断型伴侣" : "偏好感知型伴侣"}</span>
+                                    <span>${jAnalysis.trend}</span>
+                                </div>
+                                <div class="dimension-bar">
+                                    <div class="dimension-fill" style="background-color: ${jAnalysis.color};" data-width="${userAnswers.J > userAnswers.P ? jPercent : 100-jPercent}%"></div>
+                                </div>
+                                <div style="font-size: 0.85rem; color: #666;">
+                                    您${userAnswers.J > userAnswers.P ? `${jPercent}%倾向于判断型伴侣` : `${100-jPercent}%倾向于感知型伴侣`}。${userAnswers.J > userAnswers.P ? "您欣赏伴侣的计划性和条理性，希望关系有明确的方向和目标。" : "您喜欢伴侣的灵活性和开放性，享受关系中的自发性与惊喜。"}
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;">
+                                <p><strong>综合解读：</strong>您的择偶偏好呈现出<strong>${userTendency}</strong>特征倾向。这种偏好模式与${match.type}型伴侣${match.type === userTendency ? "高度契合" : "形成了" + (Math.abs(ePercent-50)+Math.abs(sPercent-50)+Math.abs(tPercent-50)+Math.abs(jPercent-50))/2 + "%的互补性"}，${match.type === userTendency ? "表明您对与自己相似特质的伴侣有明确偏好" : "表明您在关系中既寻求相似性也重视互补性"}。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="personal-insight">
+                            <strong><i class="fas fa-lightbulb"></i> 深度自我洞察：</strong>
+                            <p>根据您的选择模式，我们发现您在择偶过程中表现出以下特点：</p>
+                            <ul style="padding-left: 20px; margin-top: 10px;">
+                                <li><strong>偏好明确度：</strong>您的选择${(Math.abs(ePercent-50)+Math.abs(sPercent-50)+Math.abs(tPercent-50)+Math.abs(jPercent-50))/2 >= 60 ? "非常明确" : (Math.abs(ePercent-50)+Math.abs(sPercent-50)+Math.abs(tPercent-50)+Math.abs(jPercent-50))/2 >= 40 ? "较为明确" : "相对灵活"}，表明您${(Math.abs(ePercent-50)+Math.abs(sPercent-50)+Math.abs(tPercent-50)+Math.abs(jPercent-50))/2 >= 60 ? "对理想伴侣有清晰的画像，不容易妥协" : (Math.abs(ePercent-50)+Math.abs(sPercent-50)+Math.abs(tPercent-50)+Math.abs(jPercent-50))/2 >= 40 ? "对伴侣特质有一定要求，但保留灵活性" : "对伴侣特质持开放态度，更注重整体感觉"}</li>
+                                <li><strong>关系价值观：</strong>您${userAnswers.F > userAnswers.T ? "更注重情感连接和人际关系和谐" : "更重视理性沟通和问题解决能力"}，${userAnswers.J > userAnswers.P ? "偏好稳定有计划的关系发展" : "享受灵活随性的关系模式"}</li>
+                                <li><strong>成长期待：</strong>您${userAnswers.N > userAnswers.S ? "希望伴侣能与您一起探索生活可能性，共同成长" : "期待与伴侣建立稳定可靠的日常生活"}，${userAnswers.E > userAnswers.I ? "重视共同社交生活和外部互动" : "更注重二人世界的深度交流"}</li>
+                            </ul>
+                            <p style="margin-top: 10px;"><small>这些洞察基于您对所有问题的选择模式分析，反映了您在亲密关系中的核心需求和价值观。</small></p>
+                        </div>
+                    `;
+                    
+                    // 延迟设置维度条的宽度以触发动画
+                    setTimeout(() => {
+                        document.querySelectorAll('.dimension-fill').forEach(fill => {
+                            const width = fill.getAttribute('data-width');
+                            fill.style.width = width;
+                        });
+                    }, 500);
+                }
+            });
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 重新测试
+        function resetTest() {
+            // 重置数据
+            userAnswers = {
+                E: 0, I: 0,
+                S: 0, N: 0,
+                T: 0, F: 0,
+                J: 0, P: 0
+            };
+            selectedOptions = new Array(questions.length).fill(null);
+            
+            // 重置UI
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected');
+                option.querySelector('input').checked = false;
+            });
+            
+            updateProgress();
+            
+            // 切换回测试视图
+            document.getElementById('testSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeQuestions();
+            updateProgress();
+            
+            // 提交按钮事件
+            document.getElementById('submitBtn').addEventListener('click', showResults);
+            
+            // 重新测试按钮事件
+            document.getElementById('retakeBtn').addEventListener('click', resetTest);
+        });
+    </script>
+</body>
+</html>
